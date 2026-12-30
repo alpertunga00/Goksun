@@ -4,106 +4,111 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Göksun Şehir Sürüş</title>
+<title>Göksun Şehri</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;font-family:-apple-system,Helvetica,Arial,sans-serif;touch-action:none}
-  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-  .hud{position:fixed;z-index:5;color:#fff}
-  #top{top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-  .btn{background:rgba(20,25,35,.72);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .btn:active{background:rgba(60,110,200,.85)}
-  #speed{top:calc(env(safe-area-inset-top) + 56px);left:12px;font-size:13px;background:rgba(20,25,35,.6);padding:6px 10px;border-radius:10px}
-  #title{top:calc(env(safe-area-inset-top) + 56px);right:12px;font-size:13px;background:rgba(20,25,35,.6);padding:6px 10px;border-radius:10px;text-align:right}
-  #controls{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:6;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)}
-  .steer{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);width:84px;height:84px;border-radius:50%;pointer-events:auto;font-size:34px;display:flex;align-items:center;justify-content:center;background:rgba(20,25,35,.6);border:2px solid rgba(255,255,255,.35);color:#fff}
-  #left{left:14px}#right{left:110px}
-  .pedal{position:absolute;right:14px;width:92px;height:68px;border-radius:16px;pointer-events:auto;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;border:2px solid rgba(255,255,255,.35)}
-  #gas{bottom:calc(env(safe-area-inset-bottom) + 96px);background:rgba(40,160,80,.7)}
-  #brake{bottom:calc(env(safe-area-inset-bottom) + 18px);background:rgba(200,50,50,.7)}
-  .steer.on,.pedal.on{filter:brightness(1.6)}
-  .panel{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);max-height:80vh;overflow:auto;background:rgba(18,22,32,.96);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px;color:#fff;display:none}
-  .panel h2{margin:0 0 10px;font-size:18px}
-  .item{padding:12px;border-radius:12px;background:rgba(255,255,255,.08);margin-bottom:8px;font-size:15px}
-  .item.sel{background:rgba(60,130,230,.7)}
-  .item small{display:block;opacity:.75;margin-top:2px}
-  .panel input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid #888;font-size:16px;margin:8px 0;-webkit-user-select:text;user-select:text}
-  .row{display:flex;gap:8px;margin-top:8px}.row .btn{flex:1;text-align:center}
-  #toast{position:fixed;z-index:12;left:50%;top:38%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;display:none;pointer-events:none;text-align:center}
-  #shopTip{position:fixed;z-index:7;left:50%;bottom:170px;transform:translateX(-50%);display:none}
-  #load{position:fixed;inset:0;z-index:20;background:#12202f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;text-align:center;padding:20px}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:-apple-system,Helvetica,Arial,sans-serif;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+.hidden{display:none!important}
+#menu{position:fixed;inset:0;background:linear-gradient(#1b3a5c,#0c1a2b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:20;overflow:auto}
+#menu h1{margin:0 0 4px;font-size:34px}
+#menu p{margin:0 0 18px;opacity:.8}
+.grp{margin:8px 0;text-align:center;width:100%;max-width:420px}
+.grp b{display:block;margin-bottom:6px;font-size:14px;opacity:.85}
+.opt{display:inline-block;margin:3px;padding:10px 14px;border-radius:12px;background:#243b57;color:#fff;border:2px solid transparent;font-size:15px}
+.opt.sel{border-color:#ffd24a;background:#34557d}
+.big{margin-top:16px;padding:14px 40px;font-size:20px;border-radius:16px;border:none;background:#ffb703;color:#222;font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hud *{pointer-events:auto}
+.btn{position:absolute;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.3)}
+#bBack{top:calc(env(safe-area-inset-top) + 10px);left:10px}
+#bCar{top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%)}
+#bRename{top:calc(env(safe-area-inset-top) + 10px);right:10px}
+#speed{position:absolute;top:calc(env(safe-area-inset-top) + 60px);right:12px;color:#fff;font-size:22px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
+#place{position:absolute;top:calc(env(safe-area-inset-top) + 60px);left:12px;color:#fff;font-size:15px;text-shadow:0 1px 4px #000;pointer-events:none;max-width:55%}
+#wheel{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:150px;height:150px;border-radius:50%;border:8px solid rgba(255,255,255,.55);background:rgba(0,0,0,.3);touch-action:none}
+#wheel i{position:absolute;left:50%;top:6px;width:10px;height:28px;margin-left:-5px;background:#ffb703;border-radius:4px}
+#wheel::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.5)}
+.pedal{position:absolute;right:18px;width:96px;height:96px;border-radius:50%;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;touch-action:none;border:3px solid rgba(255,255,255,.6)}
+#gas{bottom:calc(env(safe-area-inset-bottom) + 130px);background:rgba(40,170,70,.7)}
+#brk{bottom:calc(env(safe-area-inset-bottom) + 24px);background:rgba(210,50,50,.7)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal .box{background:#16283d;color:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:85vh;overflow:auto}
+#modal input{width:100%;padding:12px;border-radius:10px;border:none;font-size:16px;margin:8px 0;-webkit-user-select:text;user-select:text}
+#modal h3{margin:0 0 8px}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;padding:12px;border-radius:12px;border:none;font-size:16px;background:#34557d;color:#fff}
+.row button.pri{background:#ffb703;color:#222;font-weight:700}
+.carItem{padding:12px;margin:6px 0;border-radius:12px;background:#243b57;display:flex;justify-content:space-between;align-items:center}
+.carItem.sel{outline:2px solid #ffd24a}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+#load{position:fixed;inset:0;background:#0c1a2b;color:#fff;display:flex;align-items:center;justify-content:center;z-index:50;font-size:18px;text-align:center;padding:20px}
 </style>
 </head>
 <body>
-<div id="load">Göksun yükleniyor…<br>(İnternet bağlantısı gerekir)</div>
-<canvas id="c"></canvas>
+<div id="load">Yükleniyor… (internet bağlantısı gerekir)</div>
 
-<div class="hud" id="top">
-  <button class="btn" id="bCar">🚗 Araba</button>
-  <button class="btn" id="bSeason">🌸 Mevsim</button>
-  <button class="btn" id="bDay">☀️ Gündüz</button>
-  <button class="btn" id="bReturn">🏠 Şehre Dön</button>
+<div id="menu" class="hidden">
+  <h1>Göksun Şehri</h1>
+  <p>Kahramanmaraş • Göksun</p>
+  <div class="grp"><b>MEVSİM</b><div id="gSeason"></div></div>
+  <div class="grp"><b>ZAMAN</b><div id="gTime"></div></div>
+  <div class="grp"><b>ARABA</b><div id="gCar"></div></div>
+  <button class="big" id="start">Başla</button>
 </div>
-<div class="hud" id="speed">0 km/s</div>
-<div class="hud" id="title">Göksun</div>
-<button class="btn hud" id="shopTip">✏️ Dükkânı Düzenle</button>
 
-<div id="controls">
-  <div class="steer" id="left">◀</div>
-  <div class="steer" id="right">▶</div>
+<div id="hud" class="hidden">
+  <div class="btn" id="bBack">⟲ Şehre Dön</div>
+  <div class="btn" id="bCar">🚗 Araba</div>
+  <div class="btn" id="bRename">✏️ Dükkân Adı</div>
+  <div id="place"></div>
+  <div id="speed">0 km/s</div>
+  <div id="wheel"><i></i></div>
   <div class="pedal" id="gas">GAZ</div>
-  <div class="pedal" id="brake">FREN</div>
+  <div class="pedal" id="brk">FREN</div>
 </div>
 
-<div class="panel" id="carPanel"><h2>Araba Seç</h2><div id="carList"></div><div class="row"><button class="btn" id="carClose">Kapat</button></div></div>
-<div class="panel" id="seasonPanel"><h2>Mevsim Seç</h2><div id="seasonList"></div><div class="row"><button class="btn" id="seasonClose">Kapat</button></div></div>
-<div class="panel" id="shopPanel"><h2>Dükkân Adını Değiştir</h2>
-  <input type="text" id="shopInput" maxlength="22" placeholder="Yeni dükkân adı">
-  <div class="row"><button class="btn" id="shopSave">Kaydet</button><button class="btn" id="shopCancel">İptal</button></div></div>
-<div id="toast"></div>
+<div id="modal" class="hidden"><div class="box" id="modalBox"></div></div>
 
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-<script>
-(function(){
-'use strict';
-if(typeof THREE==='undefined'){document.getElementById('load').innerHTML='Three.js yüklenemedi.<br>İnternet bağlantını kontrol edip sayfayı yenile.';return;}
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
 
-/* ---------- Temel ---------- */
-const canvas=document.getElementById('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(60,1,0.5,700);
-function resize(){
-  const w=window.innerWidth,h=window.innerHeight;
-  renderer.setSize(w,h,false);
-  camera.aspect=w/h;camera.updateProjectionMatrix();
-}
-window.addEventListener('resize',resize);
-window.addEventListener('orientationchange',()=>setTimeout(resize,250));
-resize();
+/* ================= Ayarlar ================= */
+const SEASONS={yaz:{name:'☀️ Yaz',ground:0x6fa84a,tree:0x2f8f3a,sky:0x7ec8ff,snow:false,leaf:false},
+ kis:{name:'❄️ Kış',ground:0xf2f6fa,tree:0xdfeaf2,sky:0xb9c9d8,snow:true,leaf:false},
+ sonbahar:{name:'🍂 Sonbahar',ground:0x9a8a4a,tree:0xd2791f,sky:0xa9c4d6,snow:false,leaf:true},
+ ilkbahar:{name:'🌸 İlkbahar',ground:0x8fcf6a,tree:0xf4a6c6,sky:0x9ad8ff,snow:false,leaf:false}};
+const TIMES={gunduz:'🌞 Gündüz',gece:'🌙 Gece'};
+const CARS=[
+ {brand:'Fiat',model:'Egea',color:0xd22b2b,len:4.5,wid:1.8,hei:1.35,speed:34,acc:16},
+ {brand:'Renault',model:'Clio',color:0x2a6fdb,len:4.0,wid:1.75,hei:1.4,speed:32,acc:17},
+ {brand:'Tofaş',model:'Şahin',color:0xf0f0f0,len:4.2,wid:1.65,hei:1.38,speed:28,acc:14},
+ {brand:'Toyota',model:'Corolla',color:0x2a2a2a,len:4.6,wid:1.8,hei:1.4,speed:36,acc:15},
+ {brand:'Ford',model:'Transit',color:0xf2b705,len:5.3,wid:2.0,hei:2.1,speed:26,acc:11}];
+let season='yaz',timeOfDay='gunduz',carIdx=0;
 
-const hemi=new THREE.HemisphereLight(0xffffff,0x556655,0.8);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(80,120,60);scene.add(sun);
+/* Dükkânlar (adlarını oyuncu oyun içinden değiştirebilir) */
+const SHOPS=[
+ {id:0,name:'Göksun Fırını',color:0xe8a33d,x:-30,z:-22},
+ {id:1,name:'Çarşı Market',color:0x3aa655,x:-30,z:22},
+ {id:2,name:'Yeşil Eczane',color:0x2fb59a,x:30,z:-22},
+ {id:3,name:'Meydan Kafe',color:0x8b5a3c,x:30,z:22},
+ {id:4,name:'Kahramanmaraş Dondurma',color:0xf2d7e3,x:-70,z:-22},
+ {id:5,name:'Taş Kasap',color:0xc2453d,x:-70,z:22},
+ {id:6,name:'Mavi Kırtasiye',color:0x3d6fc2,x:70,z:-22},
+ {id:7,name:'Akşam Lokantası',color:0xd9822b,x:70,z:22},
+ {id:8,name:'Doğan Oto Servis',color:0x6b6f78,x:-110,z:0},
+ {id:9,name:'Göksun Petrol',color:0xe03a3a,x:110,z:0}];
+try{const s=JSON.parse(localStorage.getItem('gk_shops')||'{}');SHOPS.forEach(h=>{if(s[h.id])h.name=s[h.id]});}catch(e){}
+function saveShops(){try{const o={};SHOPS.forEach(h=>o[h.id]=h.name);localStorage.setItem('gk_shops',JSON.stringify(o));}catch(e){}}
 
-/* ---------- Durum ---------- */
-const state={season:'yaz',night:false,carIndex:0};
-const SEASONS={
-  yaz:{ad:'Yaz',ikon:'☀️',ground:0x6fae4a,tree:0x2e8b3a,sky:0x8fd0ff,snow:false,leaf:null},
-  kis:{ad:'Kış',ikon:'❄️',ground:0xf2f6fa,tree:0xdfe9f0,sky:0xb8c6d4,snow:true,leaf:null},
-  sonbahar:{ad:'Sonbahar',ikon:'🍂',ground:0xa58a45,tree:0xd2691e,sky:0xd9b98a,snow:false,leaf:0xd2691e},
-  ilkbahar:{ad:'İlkbahar',ikon:'🌸',ground:0x8fd16a,tree:0x69c96a,sky:0xa8dcff,snow:false,leaf:0xffb6d0}
-};
-
-/* ---------- Malzemeler ---------- */
-const mat=(c)=>new THREE.MeshLambertMaterial({color:c});
-const groundMat=mat(0x6fae4a);
-const treeLeafMat=mat(0x2e8b3a);
-const roadMat=mat(0x3a3d42);
-const lineMat=new THREE.MeshBasicMaterial({color:0xf2f2f2});
-const walkMat=mat(0xb5b5b0);
-
-/* ---------- Zemin ---------- */
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),groundMat);
-ground.rotation.x=-Math.PI/2;ground.position.y=-0.05;scene.add(ground);
+/* ================= Sahne ================= */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+render
